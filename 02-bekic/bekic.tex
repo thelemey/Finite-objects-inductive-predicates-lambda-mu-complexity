@@ -1,0 +1,251 @@
+% !TeX program = xelatex
+% Сборка из этой папки: xelatex -halt-on-error bekic.tex (два прохода).
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=21mm,top=23mm,bottom=22mm,headheight=23pt,headsep=7mm,footskip=11mm]{geometry}
+\usepackage{fontspec,amsmath,amsthm,unicode-math}
+\usepackage{array,tabularx,booktabs,xcolor,fancyhdr,ragged2e}
+\usepackage[unicode]{hyperref}
+\setmainfont{Noto Serif}
+\setsansfont{Noto Sans}
+\setmathfont{Latin Modern Math}
+\definecolor{ink}{HTML}{182D40}
+\definecolor{accent}{HTML}{06655F}
+\definecolor{rulegray}{HTML}{B5C9CB}
+\definecolor{muted}{HTML}{435969}
+\hypersetup{pdftitle={Лемма Бекича в конечных итерациях индуктивных определений},
+  pdfsubject={Конечные объекты и индуктивные предикаты. Запись 02},
+  pdflang={ru-RU},colorlinks=true,urlcolor=accent,linkcolor=accent,bookmarksopen=true}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{muted}Конечные объекты и индуктивные предикаты}
+\fancyhead[R]{\sffamily\small\bfseries\color{accent}ЗАПИСЬ 02}
+\fancyfoot[L]{\sffamily\small\color{muted}Лемма Бекича и уровни индуктивных определений}
+\fancyfoot[R]{\sffamily\small\bfseries\color{ink}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height .55pt\hfill}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\linespread{1.035}
+\setlength{\emergencystretch}{3em}
+\setlength{\jot}{3pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\raggedbottom
+\newcommand{\sect}[2]{\par\addvspace{9pt}\pdfbookmark[1]{#2}{#1}%
+  {\sffamily\bfseries\fontsize{16}{20}\selectfont\color{ink}#2\par}\nobreak}
+\newcommand{\subt}[1]{\par\addvspace{6pt}{\sffamily\bfseries\large\color{accent}#1\par}\nobreak}
+\newcommand{\lead}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\gap}{{\sffamily\bfseries\small\color{accent}[ПРОБЕЛ / ТРЕБУЕТ ПРОВЕРКИ]}}
+\newcommand{\ID}{\mathrm{ID}}
+\newcommand{\IO}{\ID_{<\omega}}
+\newcommand{\PA}{\mathrm{PA}}
+\newcommand{\sub}{\subseteq}
+\newcommand{\eqp}{\doteq}
+\newcommand{\va}{\vec a}
+\newcommand{\vb}{\vec b}
+\newcommand{\done}{\unskip\nobreak\hfill\(\mdlgwhtsquare\)}
+\newcommand{\mA}{r_A}
+\newcommand{\linksrc}{\href{https://github.com/thelemey/Finite-objects-inductive-predicates-lambda-mu-complexity/blob/main/FC-mu-ID.pdf}{Постановка, §§ 0, 7.2}}
+\newcommand{\linkfirst}{\href{https://github.com/thelemey/Finite-objects-inductive-predicates-lambda-mu-complexity/blob/main/01-lower/lower.pdf}{Запись 01, § 3}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\begin{document}
+\color{ink}
+\rightskip=0pt plus 1.7em
+\pdfbookmark[0]{Лемма Бекича}{title}
+{\sffamily\bfseries\fontsize{24}{28}\selectfont Лемма Бекича\par}
+{\sffamily\large\color{muted}Совместное и вложенное определения в \(\IO\)\par}
+\subt{Сводная таблица}
+{\sffamily\fontsize{9.5}{12.2}\selectfont
+\setlength{\tabcolsep}{3.6pt}\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}L{48mm}L{25mm}YL{27mm}@{}}
+\toprule
+\textbf{Утверждение}&\textbf{Статус}&\textbf{Достаточный уровень или зависимость}&\textbf{Место}\\
+\midrule
+Схема минимальности при числовых параметрах & Доказано & Один уровень над языком тела & Лемма 1\\
+\addlinespace[4pt]
+Совместная наименьшая пара \((I,J)\) & Доказано & \(k+1\) & Лемма 2\\
+\addlinespace[4pt]
+Минимальность \(J\) при фиксированном \(I\) & Доказано & \(k+1\) для инвариантов из \(L_{k+1}\) & Лемма 3\\
+\addlinespace[4pt]
+Вложенная схема для \(A\in L_m\) & Доказано & \(\max\{k,m\}+1\) & Теорема 1\\
+\addlinespace[4pt]
+Сравнение \(J\) с отдельно введённым \(J_I\) & Доказано & \(k+2\) & Теорема 1\\
+\addlinespace[4pt]
+Два конечных блока & Доказано & Те же уровни & Следствие 2\\
+\addlinespace[4pt]
+Верхняя оценка для \(\lambda^{\mu+}\) & Открыто & Подстановка типов, \(\mathrm{map}\), \(\mathrm{fold}\), завершение & § 7.2 задачи\\
+\bottomrule
+\end{tabularx}\par}
+\sect{statement}{Постановка}
+Пусть \(L_s\) — язык \(\ID_s\), где \(\ID_0=\PA\). Формулы \(F(X,Y)(x)\) и \(G(X,Y)(y)\) языка \(L_k[X,Y]\) положительны по обоим одноместным предикатам \(X,Y\). Числовые параметры во всех формулах допускаются. Пишем
+\[
+ U\sub V\ \equiv\ \forall t\,(U(t)\to V(t)),\qquad
+ U\eqp V\ \equiv\ \forall t\,(U(t)\leftrightarrow V(t)).
+\]
+Пусть \((I,J)\) — совместная наименьшая пара для \((F,G)\). Для каждой конкретной формулы \(A\) пишем \(J_A=\mu Y.G(A,Y)\). Требуется доказать
+\[
+ J\eqp J_I,\qquad I\eqp F(I,J_I),\qquad
+ F(A,J_A)\sub A\ \longrightarrow\ I\sub A .
+\]
+\subt{Идея / Интуиция}
+Чтобы сравнить \(J\) с произвольным \(B\), замкнутым относительно \(G(I,-)\), используем пару \((I,J\cap B)\). Её вторая компонента содержится в \(J\), поэтому замкнутость первой сохраняется. Совместная минимальность даёт \(J\sub B\) ещё до введения символа \(J_I\).
+
+Для внешней минимальности берём пару \((A,J_A)\). Сначала подставляем конкретную формулу \(A\) в \(G\). После этого у тела остаётся одна рекурсивная переменная \(Y\).
+\par\medskip
+{\sffamily\small\linksrc\qquad\linkfirst\par}
+\newpage
+\sect{parameters}{Строгое доказательство}
+\subt{1. Схема минимальности и числовые параметры}
+Пусть \(\Phi(Z)(x)\) — положительное тело над \(L_d\) со свободной числовой переменной \(x\). Для \(D=\mu Z.\Phi(Z)\) используем замкнутость и полную схему минимальности
+\[
+ \Phi(D)\sub D,\qquad
+ \bigl(\Phi(C)\sub C\bigr)\ \longrightarrow\ D\sub C .
+ \tag{1}
+\]
+В \(\ID_s\), \(s\ge d+1\), схема (1) применяется и к ранее введённому \(D\) с любой формулой \(C\) языка \(L_s\), в том числе с параметрами. Это соглашение о полной минимальности из § 0 задачи. Предикатные буквы в схемах обозначают места для формул. Все подстановки выполняются с переименованием связанных переменных.
+
+\lead{Монотонность.} В классической логике приведём тело к форме с отрицаниями только при атомах. Вхождения выделенных положительных букв останутся без отрицания. При увеличении подставленных предикатов импликация для каждого такого атома получается из включения, для всех прочих литералов — из тождества. Правила для \(\land,\lor,\forall,\exists\) переносят импликацию на составную формулу. Получаем монотонность, а из взаимных включений — сохранение \(\eqp\).
+
+В частности, \(\Phi(\Phi(D))\sub\Phi(D)\) по замкнутости и монотонности. Беря в (1) \(C=\Phi(D)\), получаем \(D\sub\Phi(D)\), откуда \(D\eqp\Phi(D)\).
+\subt{Лемма 1. Минимальность каждого сечения}
+Пусть \(\Phi_{\va}(Y)(t)\) положительна по \(Y\) над \(L_d\). Одним предикатом уровня \(d+1\) можно задать семейство \(D_{\va}\) с равенством \(D_{\va}\eqp\Phi_{\va}(D_{\va})\) и схемой (1) при каждом фиксированном \(\va\).
+
+\lead{Доказательство.} Для кортежей фиксированной длины выберем код \(c(\va,t)\) с доказуемой в \(\PA\) инъективностью. Подходит итерация пары \((u+v)^2+u\). При \(n=u+v\) её код лежит между \(n^2\) и \(n^2+n<(n+1)^2\). Равенство кодов определяет сначала \(n\), затем \(u\) и \(v\). Для пустого кортежа \(c((),t)=t\).
+Положим \(Z_{\vb}(x):=Z(c(\vb,x))\) и введём
+\[
+ \Psi(Z)(z):=\exists\vb\,\exists t\,
+  \bigl(z=c(\vb,t)\land\Phi_{\vb}(Z_{\vb})(t)\bigr),\qquad
+ D:=\mu Z.\Psi(Z).
+\]
+Тело положительно. Из \(D\eqp\Psi(D)\) и инъективности кода для \(D_{\va}(t):=D(c(\va,t))\) получаем \(D_{\va}\eqp\Phi_{\va}(D_{\va})\).
+
+В \(\ID_s\), \(s\ge d+1\), фиксируем \(\va\) и формулу \(B\in L_s\). Из предпосылки \(\Phi_{\va}(B)\sub B\) выведем \(\Psi(C)\sub C\) для
+\[
+ C(z):=\forall x\,(z=c(\va,x)\to B(x)).
+\]
+Действительно, \(C_{\va}\eqp B\). Пусть \(\vb,t\) свидетельствуют о \(\Psi(C)(z)\). Если \(z=c(\va,x)\), инъективность даёт \(\vb=\va\) и \(t=x\). Тогда \(\Phi_{\va}(C_{\va})(x)\) влечёт \(\Phi_{\va}(B)(x)\), значит, \(B(x)\). Это доказывает \(C(z)\). Из (1) следует \(D\sub C\), а на нужном сечении \(D_{\va}\sub B\).\done
+\newpage
+\sect{joint}{2. Совместное определение}
+\subt{Лемма 2. Совместная минимальность}
+Построим формулы \(I,J\) языка \(L_{k+1}\), для которых в \(\ID_{k+1}\) выводятся равенства
+\[
+ I\eqp F(I,J),\qquad J\eqp G(I,J).
+ \tag{2}
+\]
+Для каждого \(s\ge k+1\) и любых формул \(U,V\in L_s\) в \(\ID_s\) выводится
+\[
+ \bigl(F(U,V)\sub U\land G(U,V)\sub V\bigr)
+ \ \longrightarrow\
+ \bigl(I\sub U\land J\sub V\bigr).
+ \tag{3}
+\]
+\lead{Доказательство.} Обозначим \(Z_0(t):=Z(2t)\), \(Z_1(t):=Z(2t+1)\). Для двух формул \(U,V\) определим
+\[
+ \begin{aligned}
+ \relax[U,V](z):={}&\exists x\,(z=2x\land U(x))\\
+              &{}\lor\exists y\,(z=2y+1\land V(y)).
+ \end{aligned}
+\]
+В \(\PA\) доказуемо, что функции \(t\mapsto 2t\) и \(t\mapsto 2t+1\) инъективны и их области значений не пересекаются. Поэтому \([U,V]_0\eqp U\) и \([U,V]_1\eqp V\).
+Положим
+\[
+ \Theta(Z):=[F(Z_0,Z_1),G(Z_0,Z_1)],\qquad
+ K:=\mu Z.\Theta(Z),\qquad I:=K_0,\quad J:=K_1.
+\]
+Подстановка \(Z_0,Z_1\) сохраняет положительность. Тело \(\Theta\) задано над \(L_k\). При наличии числовых параметров применяем лемму~1 и обозначаем через \(K\) соответствующее сечение. Из \(K\eqp\Theta(K)\) получаем (2) подстановкой кодов \(2t\) и \(2t+1\).
+
+Пусть выполнена предпосылка (3). Для \(C=[U,V]\) имеем
+\[
+ \Theta(C)\eqp[F(U,V),G(U,V)]\sub[U,V]=C .
+\]
+Минимальность \(K\) даёт \(K\sub C\). Ограничив включение на чётные и нечётные аргументы, получаем (3). Здесь \(C\) может содержать предикаты любого уровня до \(s\) включительно.\done
+\subt{Лемма 3. Внутреннее определение при фиксированном \(I\)}
+Для \(s\ge k+1\) и \(B\in L_s\) имеем
+\[
+ \ID_s\vdash G(I,B)\sub B\ \longrightarrow\ J\sub B .
+ \tag{4}
+\]
+\lead{Доказательство.} Предположим \(G(I,B)\sub B\). Положим \(E(t):=J(t)\land B(t)\). По монотонности и (2)
+\[
+ \begin{aligned}
+ F(I,E)&\sub F(I,J)\eqp I,\\
+ G(I,E)&\sub G(I,J)\eqp J,\qquad G(I,E)\sub G(I,B)\sub B .
+ \end{aligned}
+\]
+Итак, \(G(I,E)\sub E\). По (3) для пары \((I,E)\) получаем \(J\sub E\sub B\).\done
+
+Для \(B\in L_{k+1}\) всё доказательство (4) проходит в \(\ID_{k+1}\). Подстановка пары \((I,B)\) напрямую потребовала бы ещё \(F(I,B)\sub I\), чего в предпосылке (4) нет.
+\newpage
+\sect{bekic}{3. Лемма Бекича и контроль уровней}
+\subt{Теорема 1. Вложенное наименьшее решение}
+Пусть \(A(x;\va)\in L_m\) — конкретная формула без свободных предикатных букв. Для \(J_A=\mu Y.G(A,Y)\) достаточно уровня
+\[
+ \boxed{\mA=\max\{k,m\}+1.}
+\]
+Для построенного таким образом семейства имеем
+\[
+ \ID_{\mA}\vdash F(A,J_A)\sub A\ \longrightarrow\
+       (I\sub A\land J\sub J_A), \tag{5}
+\]
+\[
+ \ID_{k+2}\vdash J\eqp J_I\ \land\ I\eqp F(I,J_I).
+ \tag{6}
+\]
+Формулы (5) и (6) универсально замыкаются по всем свободным числовым переменным.
+
+\lead{Доказательство.} После переименования связанных переменных подставляем \(A\) на место \(X\) в \(G(X,Y)\). Буква \(Y\) свежа для \(A\). Каждое её вхождение остаётся положительным. Все прочие предикаты принадлежат \(L_{\max\{k,m\}}\). Применяем лемму 1 к телу \(G(A,Y)\), включив в кортеж все числовые параметры. Получаем в \(L_{\mA}\) сечение \(J_A\) с равенством
+\[
+ J_A\eqp G(A,J_A).
+\]
+Вместе с \(F(A,J_A)\sub A\) это даёт обе предпосылки (3) для \((A,J_A)\). Поскольку \(\mA\ge k+1\), схема (3) применима уже в \(\ID_{\mA}\). Получено (5).
+
+Берём \(A=I\in L_{k+1}\). Отдельное определение \(J_I\) доступно на уровне \(k+2\). Из \(G(I,J)\sub J\) по минимальности \(J_I\) следует \(J_I\sub J\). Из \(G(I,J_I)\sub J_I\) по (4) с \(B=J_I\) следует \(J\sub J_I\). Поэтому \(J\eqp J_I\). Заменяя равные предикаты в (2), выводим \(I\eqp F(I,J_I)\).\done
+\subt{Следствие 1. Монотонность и замена формулы}
+Для \(A\in L_m\), \(A'\in L_{m'}\) достаточно \(s=\max\{k,m,m'\}+1\). В \(\ID_s\) из \(A\sub A'\) получаем
+\[
+ G(A,J_{A'})\sub G(A',J_{A'})\eqp J_{A'} .
+\]
+Минимальность \(J_A\) даёт \(J_A\sub J_{A'}\), затем монотонность \(F\) даёт \(F(A,J_A)\sub F(A',J_{A'})\). Применив этот вывод в обоих направлениях, получаем сохранение \(\eqp\).
+
+Таким образом, \(H[A]:=F(A,J_A)\) обозначает операцию над формулами на метауровне. Уравнение \(I\eqp H[I]\) и каждый экземпляр \(H[A]\sub A\to I\sub A\) совместно выводятся в
+\[
+ \ID_{\max\{k+2,m+1\}} .
+\]
+Индекс уровня выбирается для фиксированной формулы \(A\). Ни квантор по предикатам, ни общий символ \(A\mapsto J_A\) в язык не вводятся.
+\newpage
+\sect{blocks}{4. Конечные блоки}
+\subt{Следствие 2. Разбиение совместной системы}
+Пусть \(p,q\ge 1\) фиксированы. Рассмотрим систему над \(L_k\)
+\[
+ X_i=F_i(\vec X,\vec Y)\quad(i<p),\qquad
+ Y_j=G_j(\vec X,\vec Y)\quad(j<q),
+\]
+в которой каждое тело положительно по всем компонентам. Предположим, что \(\vec A=(A_i)_{i<p}\) состоит из формул \(L_m\). Тогда (2)–(6) верны с покомпонентными включениями и равенствами при тех же границах уровней.
+
+\lead{Доказательство.} Для фиксированного \(h\ge1\) упакуем кортеж из \(h\) формул и определим его сечения
+\[
+ P_h(\vec U)(z):=\bigvee_{i<h}\exists x\,(z=hx+i\land U_i(x)),
+ \qquad
+ (S_h Z)_i(x):=Z(hx+i).
+\]
+В \(\PA\) равенство \(hx+i=hy+j\) при \(i,j<h\) влечёт \(x=y\) и \(i=j\). В самом деле, при \(x<y\) имеем \(hx+i<h(x+1)\le hy\), а при \(y<x\) имеем \(hy+j<h(y+1)\le hx\). Поэтому \(S_h P_h(\vec U)\eqp\vec U\). Оба преобразования сохраняют включения.
+
+Сведём систему к двум одноместным предикатам \(R,T\) с телами
+\[
+ \widehat F(R,T)=P_p\bigl(\vec F(S_pR,S_qT)\bigr),\qquad
+ \widehat G(R,T)=P_q\bigl(\vec G(S_pR,S_qT)\bigr).
+\]
+Оба тела положительны над \(L_k\). Пусть \((I^*,J^*)\) — совместное решение из теоремы~1. Его сечения \(\vec I=S_p I^*\), \(\vec J=S_q J^*\) удовлетворяют исходным уравнениям. Любую замкнутую пару кортежей \((\vec U,\vec V)\) упаковка переводит в замкнутую пару \((P_p(\vec U),P_q(\vec V))\). Применив (3) и взяв сечения, получаем покомпонентную минимальность.
+
+При \(\vec X=\vec A\) берём \(R=P_p(\vec A)\) и вводим \(J^*_R=\mu T.\widehat G(R,T)\). Кортеж \(\vec J_{\vec A}:=S_q J^*_R\) даёт наименьшее решение для \(\vec G(\vec A,-)\), поскольку для всякого замкнутого \(\vec V\) предикат \(P_q(\vec V)\) замкнут относительно \(\widehat G(R,-)\). Это даёт (5) на уровне \(\max\{k,m\}+1\).
+Для (6) используем уравнения решения
+\[
+ I^*\eqp\widehat F(I^*,J^*)\eqp P_p\bigl(\vec F(\vec I,\vec J)\bigr)\eqp P_p(\vec I).
+\]
+По следствию~1 \(J^*_{I^*}\eqp J^*_{P_p(\vec I)}\). Поэтому из \(J^*\eqp J^*_{I^*}\) после взятия сечений получаем \(\vec J\eqp\vec J_{\vec I}\). Для (4) берём покомпонентное пересечение, как в лемме~3.\done
+\subt{Граница результата}
+Для фиксированных конечных списков число компонент не повышает границ уровней. Оптимальность оценок не утверждается.
+
+\gap\ Для § 7.2 ещё требуется построить систему по синтаксису типа, согласовать её с подстановкой типов и доказать сохранение вычислимости при \(\mathrm{map}\) и \(\mathrm{fold}\).
+\end{document}
