@@ -1,0 +1,338 @@
+% !TeX program = xelatex
+% Сборка из этой папки: xelatex -halt-on-error lower.tex (два прохода).
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=21mm,top=23mm,bottom=22mm,headheight=23pt,headsep=7mm,footskip=11mm]{geometry}
+\usepackage{fontspec,amsmath,amsthm,unicode-math}
+\usepackage{array,tabularx,booktabs,xcolor,fancyhdr,ragged2e}
+\usepackage[unicode]{hyperref}
+\setmainfont{Noto Serif}
+\setsansfont{Noto Sans}
+\setmathfont{Latin Modern Math}
+\definecolor{ink}{HTML}{182D40}
+\definecolor{accent}{HTML}{06655F}
+\definecolor{rulegray}{HTML}{B5C9CB}
+\definecolor{muted}{HTML}{435969}
+\hypersetup{pdftitle={Нижнее включение. Древесная рекурсия и вычисление на числительных},
+  pdfsubject={Конечные объекты и индуктивные предикаты. Запись 01},
+  pdflang={ru-RU},colorlinks=true,urlcolor=accent,linkcolor=accent,bookmarksopen=true}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{muted}Конечные объекты и индуктивные предикаты}
+\fancyhead[R]{\sffamily\small\bfseries\color{accent}ЗАПИСЬ 01}
+\fancyfoot[L]{\sffamily\small\color{muted}Древесная рекурсия и вычисление на числительных}
+\fancyfoot[R]{\sffamily\small\bfseries\color{ink}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height .55pt\hfill}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\linespread{1.035}
+\setlength{\emergencystretch}{3em}
+\setlength{\jot}{3pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\raggedbottom
+\newcommand{\sect}[2]{\par\addvspace{9pt}\pdfbookmark[1]{#2}{#1}%
+  {\sffamily\bfseries\fontsize{16}{20}\selectfont\color{ink}#2\par}\nobreak}
+\newcommand{\subt}[1]{\par\addvspace{6pt}{\sffamily\bfseries\large\color{accent}#1\par}\nobreak}
+\newcommand{\lead}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\gap}{{\sffamily\bfseries\small\color{accent}[ПРОБЕЛ / ТРЕБУЕТ ПРОВЕРКИ]}}
+\newcommand{\PT}{\mathrm{PT}}
+\newcommand{\Num}{\mathrm{Num}}
+\newcommand{\PA}{\mathrm{PA}}
+\newcommand{\HA}{\mathrm{HA}}
+\newcommand{\ID}{\mathrm{ID}}
+\newcommand{\IO}{\ID_{<\omega}}
+\newcommand{\N}{\mathrm{Nat}}
+\newcommand{\Base}{\lambda^\mu}
+\newcommand{\Plus}{\lambda^{\mu+}}
+\newcommand{\fold}{\mathrm{fold}}
+\newcommand{\map}{\mathrm{map}}
+\newcommand{\In}{\mathrm{in}}
+\newcommand{\il}{\mathrm{inl}}
+\newcommand{\ir}{\mathrm{inr}}
+\newcommand{\leaf}{\mathbf{e}}
+\newcommand{\node}{\mathbf{sup}}
+\newcommand{\sem}[1]{\lBrack #1\rBrack}
+\newcommand{\p}[2]{\langle #1,#2\rangle}
+\newcommand{\WA}{\mathcal A}
+\newcommand{\WW}{\mathcal W}
+\newcommand{\num}[1]{\overline{#1}}
+\newcommand{\atref}[2]{\href{https://arxiv.org/pdf/0802.1938\#page=#1}{#2}}
+\newcommand{\problem}{\href{https://github.com/thelemey/Finite-objects-inductive-predicates-lambda-mu-complexity/blob/main/FC-mu-ID.pdf}{постановке задачи}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\begin{document}
+\color{ink}
+\rightskip=0pt plus 1.7em
+\pdfbookmark[0]{Нижнее включение}{title}
+{\sffamily\bfseries\fontsize{24}{28}\selectfont Нижнее включение\par}
+{\large\(\PT(\IO)\subseteq\Num(\Plus)\)\par}
+\subt{Сводная таблица}
+{\sffamily\fontsize{9.1}{11.7}\selectfont
+\setlength{\tabcolsep}{3.6pt}\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}L{45mm}L{32mm}YL{30mm}@{}}
+\toprule
+\textbf{Утверждение}&\textbf{Статус}&\textbf{Зависимость}&\textbf{Место}\\
+\midrule
+\(\PT(\IO)\) \(\subseteq\Num(\Plus)\) & Доказано с опорой на [1] & Теорема 6.1 и замечание об извлечении & Леммы 1–2, теорема 1\\
+\addlinespace[4pt]
+\(\Num(\Plus)\) \(\subseteq\PT(\IO)\) & Открыто & Вложенные \(\mu\), внутренняя вычислимость & § 7.2, здесь § 3\\
+\addlinespace[4pt]
+Базовое равенство с \(\PT(\PA)\) и \(\PT(\HA)\) & Частично доказано & Арифметизация полиномиальных типов & § 6, следствие 3\\
+\addlinespace[4pt]
+\(\mathrm C\). Консервативность & Не проверено & Относительный негативный перевод & § 4\\
+\addlinespace[4pt]
+\(\mathrm R\). Реализуемость & Не проверено & Корректность \(\mathrm{ev}\), минимальность & § 5\\
+\addlinespace[4pt]
+\(\mathrm G\). Представимость & Не проверено & Тотальность вычислителя & § 6\\
+\addlinespace[4pt]
+Сильная нормализуемость & Не проверено & Совместимое замыкание редукций & § 1\\
+\addlinespace[4pt]
+Сравнение трёх усилений & Не проверено & Реализуемость и консервативность & § 8\\
+\addlinespace[4pt]
+Формализация в Lean 4 & Не запускалась & В среде отсутствовали Lean и Lake & § 9\\
+\bottomrule
+\end{tabularx}\par}
+{\small Номера параграфов в таблице относятся к \problem. Номера лемм, теоремы и следствия относятся к этой записи.\par}
+\sect{syntax}{0. Уточнение синтаксиса}
+Рассмотрим в базовом исчислении типы
+\[
+ P(X)=1+\mu Y.(X+Y),\qquad W=\mu X.P(X),\qquad B=\N\to\N.
+\]
+Тип \(W\) допустим. Подстановка полного типа \(B\) даёт
+\[
+ P(B)=1+\mu Y.((\N\to\N)+Y).
+\]
+В этом выражении стрелка встречается под \(\mu\). Грамматика базовых данных запрещает такое вхождение и после подстановки. Поэтому правило свёртки с произвольным результатом \(B\) в этой общности некорректно.
+
+\lead{Рабочая редакция.} Для \(\Base\) требуем корректности типа \(P(B)\) в правиле свёртки. Для \(\Plus\) сохраняем исходную грамматику. Следствие~3 использует лишь \(P(X)=1+X\).
+
+\newpage
+\sect{strategy}{1. Стратегия двух включений}
+\subt{1.1. Нижняя оценка}
+Для фиксированного \(n\) рассматриваем два перехода
+\[
+\begin{aligned}
+ \ID_n\vdash\forall x\,\exists s\,H(e,x,s)
+ &\ \Longrightarrow\ t:\N\to\N\quad\text{в }T_{\Omega_n},\\
+ &\ \Longrightarrow\ \widehat t:\N\to\N\quad\text{в }\Plus .
+\end{aligned}
+\]
+Первый переход использует \atref{17}{[1, § 6, теорема 6.1 и замечание после неё]}. Формулировка теоремы переносит \(\Pi_2\)-теоремы в \(QT_{\Omega_n}^{i}\). В замечании утверждается извлечение конкретного свидетеля из \(T_{\Omega_n}\). Второй переход требует доказательства операционной корректности перевода.
+\subt{1.2. Верхняя оценка}
+\lead{План доказательства.} Для фиксированного вывода типизации требуется выполнить четыре шага.
+
+\lead{1. Распрямление.} Представить вложенные строго положительные определения конечной совместной системой положительных арифметических операторов.
+
+\lead{2. Лемма Бекича и подстановка.} В конечной итерации \(\ID\) согласовать компоненты наименьшего решения с раскрытием вложенных типов.
+
+\lead{3. Сохранение вычислимости.} Проверить действие \(\map\) и \(\fold\) на полученных предикатах.
+
+\lead{4. Фундаментальная лемма.} Построить в некотором \(\ID_k\) доказательство завершения вычисления для данного вывода типизации.
+
+Для натуральных кодов термов и значений положим
+\[
+ E_A(t)\equiv\exists v\, (t\Downarrow v\land V_A(v)).
+\]
+Здесь \(t\Downarrow v\) означает существование завершённой трассы с результатом \(v\). Предикаты на кодах значений зададим формулами
+\[
+\begin{aligned}
+ V_1(v)&\equiv v=\ulcorner\star\urcorner,\\
+ V_{A\times B}(v)&\equiv\exists a,b\,
+  (v=\mathrm{pair}(a,b)\land V_A(a)\land V_B(b)),\\
+ V_{A+B}(v)&\equiv\exists a\,(v=\il(a)\land V_A(a))\\
+ &\qquad{}\lor\exists b\,(v=\ir(b)\land V_B(b)),\\
+ V_{A\to B}(v)&\equiv\mathrm{Fun}(v)\land
+ \forall u\,(V_A(u)\to E_B(\mathrm{app}(v,u))).
+\end{aligned}
+\]
+Для \(W=\mu X.P(X)\) требуется обосновать запись
+\[
+ V_W=\operatorname{lfp}_{R}
+ \bigl(\lambda v.\exists u\,(v=\In_P(u)\land\sem{P}_{X:=R}(u))\bigr).
+\]
+\gap\ Если \(P\) содержит вложенные \(\mu\), последняя запись пока метатеоретическая. Допустимость такого определения в \(\IO\) зависит от первых двух шагов.
+
+\newpage
+\sect{lower}{2. Нижнее включение}
+\subt{Идея / Интуиция}
+Положим \(\Omega_0=\N\) и \(\Omega_{i+1}=\mu X.(1+(\Omega_i\to X))\). Для доступа к исходным поддеревьям одна свёртка одновременно восстанавливает дерево и вычисляет результат рекурсии. Восстановление создаёт новое замыкание. Поэтому сравниваем значения по тому, какие математические деревья они представляют.
+\subt{Строгое доказательство}
+Фиксируем слабое левостороннее вычисление по значению. Под абстракциями вычисления нет. Поля пар, инъекций и конструкторов вычисляются до значений. Пишем \(\fold(k,t)=\fold_P(x.kx\,;t)\), где \(x\notin FV(k)\).
+
+Пусть \(A=\Omega_i\), \(W=\Omega_{i+1}\). Конструкторы задаются термами
+\[
+ \leaf:=\In(\il(\star)):W,\qquad
+ \node:=\lambda h^{A\to W}.\In(\ir(h)):(A\to W)\to W .
+\]
+\subt{Лемма 1. Представимость древесной рекурсии}
+Для каждого замкнутого полного типа \(B\) существует терм
+\[
+ R_B:B\to((A\to W)\to(A\to B)\to B)\to W\to B,
+\]
+реализующий в стандартной семантике уравнения
+\[
+ R_B(b,G,e)=b,\qquad
+ R_B(b,G,\sup h)=G(h,\lambda a.R_B(b,G,h(a))).
+\]
+\lead{Доказательство.} При фиксированных \(b,G\) возьмём \(C=W\times B\). Зададим алгебру \(k:1+(A\to C)\to C\) разбором случаев
+\[
+\begin{aligned}
+ k(\il(\star))&=\p{\leaf}{b},\\
+ k(\ir(q))&=
+ \big\langle\node(\lambda a.\pi_1(qa)),\,
+ G(\lambda a.\pi_1(qa))(\lambda a.\pi_2(qa))\big\rangle .
+\end{aligned}
+\]
+Поскольку \(q:A\to W\times B\), семейства \(\lambda a.\pi_1(qa)\) и \(\lambda a.\pi_2(qa)\) имеют типы \(A\to W\) и \(A\to B\) соответственно. Положим
+\[
+ L=\lambda t^W.\fold(k,t),\qquad R_B(b,G,t)=\pi_2(Lt).
+\]
+Пусть \(\WA=\sem A\), а \(\WW\) есть множество фундированных деревьев с ветвлением по \(\WA\). Для замкнутого значения \(v\) и семантического объекта \(a\) зададим отношение \(v\Vdash_\sigma a\). Для термов используем сокращение
+\[
+ t\Downarrow_\sigma a\iff\exists v\,(t\Downarrow v\land v\Vdash_\sigma a).
+\]
+Для чисел, пар и функциональных значений положим
+\[
+\begin{aligned}
+ v\Vdash_{\N}m &\iff v=\num m,\\
+ \p{u}{v}\Vdash_{\sigma\times\tau}(a,b)&\iff
+ u\Vdash_\sigma a\land v\Vdash_\tau b,\\
+ f\Vdash_{\sigma\to\tau}F&\iff
+ \forall a\,\forall u\,(u\Vdash_\sigma a\to fu\Downarrow_\tau F(a)).
+\end{aligned}
+\]
+
+Для параметра \(B\) леммы достаточно задать произвольное отношение между замкнутыми значениями типа \(B\) и элементами множества \(\mathcal B\). В доказательстве не требуется существования замкнутого значения каждого типа.
+\newpage
+\subt{Лемма 1. Индукция по дереву}
+Для деревьев определим отношение фундированной рекурсией по семантическому аргументу
+\[
+\begin{aligned}
+ v\Vdash_W e&\iff v=\leaf,\\
+ v\Vdash_W\sup(h)&\iff
+ \exists f\,\bigl(v=\In(\ir(f))\\
+ &\hspace{20mm}{}\land
+ \forall a\in\WA\,\forall u\,(u\Vdash_A a\to fu\Downarrow_W h(a))\bigr).
+\end{aligned}
+\]
+Рекурсивное обращение к отношению производится на непосредственном поддереве \(h(a)\). Отношение для \(A\) уже построено на предыдущем уровне.
+
+Пусть \(b,G\) реализуют \(b_0,G_0\). Обозначим через \(F\) функцию на \(\WW\), определённую уравнениями леммы с параметрами \(b_0,G_0\). Докажем фундированной индукцией по \(\alpha\in\WW\)
+\begin{equation}
+ \forall v\,\bigl(v\Vdash_W\alpha\to
+ Lv\Downarrow_{W\times B}(\alpha,F(\alpha))\bigr).
+ \tag{1}
+\end{equation}
+\lead{Лист.} При \(\alpha=e\) имеем \(v=\leaf\). Правило свёртки даёт
+\(L\leaf\Downarrow\p{\leaf}{b}\). Поскольку \(F(e)=b_0\), эта пара реализует требуемый результат.
+
+\lead{Узел.} Пусть \(\alpha=\sup(h)\), \(v=\In(\ir(f))\) и \(f\Vdash_{A\to W}h\).
+Действие \(\map\) на стрелке задаёт функциональное значение
+\[
+ q=\lambda u.L(fu).
+\]
+Вычисление \(Lv\) переходит к применению алгебры \(k\) к \(\ir(q)\). Для любых \(a\in\WA\) и \(u\Vdash_A a\) выполнено \(fu\Downarrow_W h(a)\). По индукционной гипотезе для \(h(a)\) получаем
+\[
+ qu\Downarrow_{W\times B}\bigl(h(a),F(h(a))\bigr).
+\]
+По определению отношения на стрелке
+\[
+ \lambda a.\pi_1(qa)\Vdash_{A\to W}h,\qquad
+ \lambda a.\pi_2(qa)\Vdash_{A\to B}F\circ h.
+\]
+Применяя условие реализации \(G_0\) последовательно к двум аргументам, имеем
+\[
+ G(\lambda a.\pi_1(qa))(\lambda a.\pi_2(qa))
+ \Downarrow_B G_0(h,F\circ h).
+\]
+Первая компонента результата алгебры реализует \(\sup(h)\). Вторая компонента реализует \(G_0(h,F\circ h)=F(\sup(h))\). Тем самым доказано (1). Применение второй проекции даёт утверждение леммы. \hfill\(\mdlgwhtsquare\)
+
+\subt{Лемма 2. Интерпретация древесных функционалов}
+Для каждого фиксированного \(n\) существует эффективный перевод термов \(T_{\Omega_n}\) в \(\Plus\), сохраняющий вычисление числовых функций.
+
+\lead{Доказательство.} В \atref{4}{[1, § 2]} древесная рекурсия задаётся уравнениями
+\[
+ F(e)=b,\qquad F(\sup h)=G(\lambda a.F(h(a))).
+\]
+Тип результата произволен. В \atref{16}{[1, § 6]} схема распространяется на уровни \(\Omega_i\). Применяем лемму 1 к \(G'=\lambda h.\lambda z.Gz\).
+
+\newpage
+\subt{Лемма 2. Деструктор и числовая рекурсия}
+Деструктор определим посредством
+\[
+ \node^{-1}=R_{A\to W}(\lambda a.\leaf)(\lambda h.\lambda z.h).
+\]
+По лемме~1 выполняются семантические уравнения
+\[
+ \node^{-1}(e)(a)=e,\qquad \node^{-1}(\sup h)(a)=h(a).
+\]
+Соглашение для листа соответствует \atref{6}{[1, § 3, аксиома (4)]}.
+
+Для числовой примитивной рекурсии \(F(0)=b\), \(F(m+1)=g(m,F(m))\) берём свёртку с типом результата \(\N\times B\) и алгеброй
+\[
+\begin{aligned}
+ k(\il(\star))&=\p{\num0}{b},\\
+ k(\ir(p))&=\p{S(\pi_1p)}{g(\pi_1p)(\pi_2p)} .
+\end{aligned}
+\]
+Индукцией по \(m\) получаем
+\[
+ \fold(k,\num m)\Downarrow_{\N\times B}(m,F(m)).
+\]
+База следует из первой ветви алгебры. На шаге индукционная гипотеза даёт пару, реализующую \((m,F(m))\). Применение второй ветви даёт пару, реализующую
+\((m+1,g(m,F(m)))\). Вторая проекция вычисляет требуемое значение.
+\subt{Сохранение вычисления на высших типах}
+Остальные конструкции переводятся гомоморфно. Пусть \(t:\sigma\), а подстановка замкнутых значений \(\rho\) реализует семантическую оценку \(\eta\), то есть для каждой переменной \(x:\tau\) контекста выполнено \(\rho(x)\Vdash_\tau\eta(x)\). Докажем индукцией по построению терма
+\begin{equation}
+ \widehat t[\rho]\Downarrow_\sigma\sem t_\eta .
+ \tag{2}
+\end{equation}
+\lead{Переменная.} Утверждение совпадает с условием на оценки.
+
+\lead{Абстракция.} Для любых \(a\) и \(u\Vdash_\tau a\) применяем индукционную гипотезу к телу абстракции при расширенных оценках \(\rho[x:=u]\), \(\eta[x:=a]\). По правилу применения абстракции к значению получаем условие реализации стрелки.
+
+\lead{Применение.} По индукционным гипотезам функция и аргумент вычисляются до связанных с их денотатами значений. Определение отношения на стрелке даёт вычисление приложения с требуемым результатом.
+
+\lead{Пары и проекции.} Вычисление полей и условие на произведении дают связанную пару. Проекция выбирает соответствующее поле. Константы и рекурсоры разобраны выше. Таким образом, для замкнутого \(t:\N\to\N\) из (2) следует
+\[
+ \widehat t\,\num m\Downarrow\overline{\sem t(m)}.
+ \qquad\mdlgwhtsquare
+\]
+\newpage
+\sect{theorem}{Теорема 1. Нижнее включение}
+\[
+ \boxed{\PT(\IO)\subseteq\Num(\Plus)}
+\]
+\lead{Доказательство.} Фиксируем детерминированную регистровую машину. Предикат завершённой трассы \(H\) и функция чтения результата \(\mathrm{out}\) примитивно рекурсивны.
+
+Пусть \(f\in\PT(\IO)\). Поскольку доказательство конечно, найдутся индекс \(e\) и конечное \(n\), для которых
+\[
+ \varphi_e=f,\qquad \ID_n\vdash\forall x\,\exists s\, H(e,x,s).
+\]
+Соглашение об \(\ID_n\) соответствует \atref{3}{[1, § 2]} и \atref{16}{[1, § 6]}. Допускаются положительные определения над языком предыдущего уровня и полная схема минимальности. При необходимости увеличим \(n\) до \(1\).
+
+По \atref{17}{[1, теорема 6.1 и замечание об извлечении]} получаем терм \(t:\N\to\N\) системы \(T_{\Omega_n}\), для которого в стандартной модели выполняется
+\[
+ \forall x\, H(e,x,\sem t(x)).
+\]
+Функция \(\mathrm{out}\) представима посредством числовой примитивной рекурсии. По лемме~2 терм \(p=\lambda x.\widehat{\mathrm{out}}(\widehat t\,x)\) принадлежит \(\Plus\) и удовлетворяет
+\[
+ p\,\num m\Downarrow\overline{\mathrm{out}(\sem t(m))}.
+\]
+По детерминизму \(\mathrm{out}(\sem t(m))=\varphi_e(m)=f(m)\). Тем самым \(f\in\Num(\Plus)\). \hfill\(\mdlgwhtsquare\)
+\subt{Следствие 3. Базовая нижняя оценка}
+\[
+ \PT(\PA)\subseteq\Num(T)\subseteq\Num(\Base).
+\]
+Первое включение следует из \atref{4}{[1, теорема 2.2]} с тем же чтением результата из трассы. Второе доказано в лемме~2. Здесь \(P(X)=1+X\) и \(P(\N\times B)=1+\N\times B\), поэтому ограничение из § 0 выполнено.
+\sect{bekic}{3. Следующий шаг. Лемма Бекича}
+В языке \(\ID_k\) зададим арифметические операторы \(F(X,Y)\) и \(G(X,Y)\), положительные по обеим переменным. Пусть решение \((I,J)=\mu(X,Y).(F(X,Y),G(X,Y))\) закодировано одним предикатом с двумя метками. Для каждого допустимого формульного предиката \(A\) положим \(J_A=\mu Y.G(A,Y)\). Требуется вывести
+\[
+ J=J_I,\qquad F(I,J_I)=I,\qquad
+ F(A,J_A)\subseteq A\ \Longrightarrow\ I\subseteq A .
+\]
+\gap\ Последняя импликация требуется как схема для каждого конкретного \(A\) с контролем уровня определения \(J_A\). В исходной теории нет квантификации по предикатам и единого внутреннего оператора \(A\mapsto J_A\).
+\par\medskip\hrule\smallskip
+{\small\lead{[1]} J. Avigad, H. Towsner. \href{https://arxiv.org/abs/0802.1938}{Functional interpretation and inductive definitions}. \emph{The Journal of Symbolic Logic} \textbf{74} (2009), 1100–1120. \href{https://doi.org/10.2178/jsl/1254748682}{DOI 10.2178/jsl/1254748682}.\par}
+\end{document}
